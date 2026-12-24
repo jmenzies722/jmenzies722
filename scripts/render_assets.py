@@ -134,68 +134,8 @@ def header(name, W, H, items, base, inset, name_at, lines, stroke):
         f'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{d}" stroke="url(#g)" stroke-width="{stroke}" opacity=".75"/>{comet}</g></g><rect x="{inset+.5}" y=".5" width="{W-2*inset-1}" height="{H-1}" rx="19.5" fill="none" stroke="{EDGE}"/>{copy}</svg>')
 
 
-# ---------------------------------------------------------------- cards
-
-def card(name, title, line, css, art):
-    """Art is drawn inside a 240 x 72 box centred on (200, 82)."""
-    W, H = 400, 226
-    (OUT / f"{name}.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><style>{css}{STILL}</style>'
-        f'<defs>{halo("h", GLOW, .2)}<clipPath id="c"><rect x="5" y="4" width="390" height="218" rx="16"/></clipPath></defs>'
-        f'<g clip-path="url(#c)"><rect width="{W}" height="{H}" fill="{INK}"/><ellipse cx="200" cy="82" rx="190" ry="96" fill="url(#h)"/>'
-        f'<g stroke="{LINE}" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{art}</g></g>'
-        f'<rect x="5.5" y="4.5" width="389" height="217" rx="15.5" fill="none" stroke="{EDGE}"/>'
-        + BOLD.text(title, 30, 172, 21, PAPER) + BODY.text(line, 30, 196, 15.5, MUTED) + "</svg>")
-
-
-def cards():
-    # Speech on the left becomes tidy lines on the right.
-    hs = [10, 18, 30, 20, 44, 30, 58, 72, 46, 62, 34, 48, 24, 32, 16, 10]
-    bars = "".join(f'<rect class="w" style="animation-delay:{-i*.21:.2f}s" x="{80+i*7}" y="{82-h/2}" width="3" height="{h}" rx="1.5" fill="{GLOW}" stroke="none"/>' for i, h in enumerate(hs))
-    words = "".join(f'<path class="t t{i}" pathLength="100" d="M226 {64+i*18}h{w}" stroke="{PAPER}" stroke-width="3"/>' for i, w in enumerate((94, 76, 52)))
-    card("casper", "Casper", "Voice dictation that stays on your Mac",
-         ".w{transform-box:fill-box;transform-origin:center;animation:w 1.5s ease-in-out infinite alternate}@keyframes w{from{transform:scaleY(.3)}}"
-         ".t{stroke-dasharray:100 200}" + "".join(
-             f".t{i}{{animation:t{i} 7s ease-out infinite}}@keyframes t{i}{{0%,{i*9}%{{stroke-dashoffset:100;opacity:0}}{i*9+2}%{{opacity:1}}"
-             f"{i*9+18}%,86%{{stroke-dashoffset:0;opacity:1}}96%,100%{{stroke-dashoffset:0;opacity:0}}}}" for i in range(3)),
-         bars + words)
-
-    # Turn the dial; the level on the Mac and iPhone follows.
-    ticks = "".join(f'<path d="M200 52v5" transform="rotate({a} 200 82)"/>' for a in range(0, 360, 20))
-    ease = "7s cubic-bezier(.65,0,.35,1) infinite"
-    card("knurl", "Knurl", "A Mac control desk with an iPhone app",
-         f".d{{transform-origin:200px 82px;animation:d {ease}}}@keyframes d{{0%,8%,96%,100%{{transform:rotate(-60deg)}}46%,58%{{transform:rotate(80deg)}}}}"
-         f".l{{stroke-dasharray:100 100;animation:l {ease}}}@keyframes l{{0%,8%,96%,100%{{stroke-dashoffset:72}}46%,58%{{stroke-dashoffset:12}}}}",
-         f'<circle cx="200" cy="82" r="36"/><g class="d">{ticks}<path d="M200 62v9" stroke="{GLOW}" stroke-width="3"/></g>'
-         f'<rect x="70" y="56" width="68" height="46" rx="5"/><path d="M62 108h84"/><rect x="262" y="48" width="36" height="68" rx="8"/><path d="M276 54h8"/>'
-         f'<g stroke="{GLOW}" stroke-width="3"><path class="l" pathLength="100" d="M83 90h42"/><path class="l" pathLength="100" d="M280 104V68"/></g>')
-
-    # One goal fans out into finished files.
-    fan = ""
-    for i, y in enumerate((54, 82, 110)):
-        curve = f"M118 82C168 82 168 {y} 218 {y}"
-        fan += (f'<path d="{curve}" opacity=".55"/><path class="f" style="animation-delay:{i*.3:.2f}s" pathLength="100" d="{curve}" stroke="{GLOW}" stroke-width="2"/>'
-                f'<rect x="220" y="{y-9}" width="88" height="18" rx="5"/><path class="n" style="animation-delay:{i*.3:.2f}s" d="M230 {y}h{(52,36,62)[i]}" stroke="{PAPER}" stroke-width="2.5"/>')
-    card("aws-architect-mcp", "AWS Architect MCP", "Turns an agent's goal into AWS architecture",
-         ".f{stroke-dasharray:40 200;animation:f 6s ease-in-out infinite both}@keyframes f{0%{stroke-dashoffset:41}30%,100%{stroke-dashoffset:-101}}"
-         ".n{animation:n 6s ease-out infinite both}@keyframes n{0%,20%{opacity:.15}32%,82%{opacity:1}100%{opacity:.15}}"
-         ".o{animation:o 6s ease-out infinite}@keyframes o{0%,8%{fill-opacity:1}40%,85%{fill-opacity:.45}100%{fill-opacity:1}}",
-         f'{fan}<circle cx="104" cy="82" r="14"/><circle class="o" cx="104" cy="82" r="5" fill="{GLOW}" stroke="none"/>')
-
-    # A pod dies, the trace dips, a replacement comes up.
-    def pod(cx): return f"M{cx} 48l17 10v20l-17 10l-17-10V58z"
-    trace = "M80 112h74l7-9l10 18l8-9h16l8 9l9-9h16l7-9l10 18l8-9h67"
-    card("chaos-gym", "Chaos Gym", "A cluster that breaks itself so I can diagnose it",
-         ".x{transform-box:fill-box;transform-origin:center;animation:x 8s ease-in-out infinite}@keyframes x{0%,30%{opacity:1;transform:none}38%,56%{opacity:0;transform:scale(.7)}68%,100%{opacity:1;transform:none}}"
-         ".m{stroke-dasharray:18 200;animation:m 4s linear infinite}@keyframes m{from{stroke-dashoffset:18}to{stroke-dashoffset:-100}}",
-         "".join(f'<path d="{pod(c)}"/>' for c in (104, 152, 248, 296)) + f'<path d="{pod(200)}" stroke-dasharray="3 5" opacity=".6"/>'
-         f'<path class="x" d="{pod(200)}" stroke="{GLOW}" fill="{GLOW}" fill-opacity=".25"/>'
-         f'<path d="{trace}" opacity=".55"/><path class="m" pathLength="100" d="{trace}" stroke="{PAPER}" stroke-width="2"/>')
-
-
 OUT.mkdir(exist_ok=True)
 header("header.svg", 808, 340, [("phone", 96), ("mac", 226), ("agents", 446), ("cluster", 640)], 296, 7, (46, 84, 46),
        [("Builder in AI engineering. Mac and iPhone apps,", 120, 20), ("agent tools, and the platforms beneath them.", 147, 20)], 1.5)
 header("header-narrow.svg", 500, 390, [("phone", 32), ("mac", 104), ("agents", 262), ("cluster", 388)], 346, 6, (36, 82, 50),
        [("Builder in AI engineering. Mac and", 127, 25), ("iPhone apps, agent tools, and the", 160, 25), ("platforms beneath them.", 193, 25)], 1.9)
-cards()
